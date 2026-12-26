@@ -53,6 +53,12 @@ Agent Workflow 把「让 AI 写代码」变成一条看得见、停得住、由�
 
 ## 功能一览
 
+### Oracle 数据库支持（v2.0.14-a）
+
+- **连接 Oracle 12.1 及以上数据库。** 使用 Oracle 官方 `ojdbc8 23.26.4.0.0` JDBC 驱动，经独立 Java 桥接进程访问；在「设置 → 数据库」选择 JAR 文件或本地 Maven 仓库并检查驱动。
+- **结构浏览与只读查询。** 使用服务名连接（默认端口 1521），浏览当前 Schema 的表、列、主键与索引，并通过 AI 的数据库工具执行带行数、时间和只读保护的 SQL 查询；TLS 支持 `off` 与 `verify`。
+- **本版本为 fork 预发布版。** 用于验证 Oracle 支持及 `v2.0.14` 之后的最新修复，正式发布仍以上游仓库为准。
+
 ### 中断续跑与待办进度同步（v2.0.14）
 
 - **中断后照常说「继续」。** 在原会话继续时，应用会把未完成的待办清单带给助手。即使中间收到了后台任务的结果，也能接上之前的进度。换话题时不会额外附上旧清单。
@@ -374,16 +380,16 @@ Linux 上用 `Ctrl` 代替 `⌘`。
 
 ## 安装
 
-在 [Releases](https://github.com/wangyufengsky/agent-workflow/releases/latest) 下载对应平台的安装包。**v2.0.14** 的安装包如下。
+在 [v2.0.14-a 预发布页](https://github.com/wyd-David/agent-workflow/releases/tag/v2.0.14-a) 下载对应平台的安装包。**v2.0.14-a** 的安装包如下。
 
 | 平台 | 文件 |
 | --- | --- |
-| macOS（Apple 芯片） | `agent-workflow-2.0.14-arm64.dmg` |
-| Linux x64（Ubuntu / Debian） | `agent-workflow_2.0.14_amd64.deb` |
-| Linux arm64（Ubuntu / Debian） | `agent-workflow_2.0.14_arm64.deb` |
-| Linux x64（其他发行版） | `agent-workflow-2.0.14-x86_64.AppImage` |
-| Linux arm64（其他发行版） | `agent-workflow-2.0.14-arm64.AppImage` |
-| Windows 10 / 11 x64 | `agent-workflow-2.0.14-setup-x64.exe` |
+| macOS（Apple 芯片） | `agent-workflow-2.0.14-a-arm64.dmg` |
+| Linux x64（Ubuntu / Debian） | `agent-workflow_2.0.14-a_amd64.deb` |
+| Linux arm64（Ubuntu / Debian） | `agent-workflow_2.0.14-a_arm64.deb` |
+| Linux x64（其他发行版） | `agent-workflow-2.0.14-a-x86_64.AppImage` |
+| Linux arm64（其他发行版） | `agent-workflow-2.0.14-a-arm64.AppImage` |
+| Windows 10 / 11 x64 | `agent-workflow-2.0.14-a-setup-x64.exe` |
 
 可以用同一页的 `SHA256SUMS.txt` 校验下载的文件：
 
@@ -430,7 +436,7 @@ shasum -a 256 -c SHA256SUMS.txt --ignore-missing
 **deb（推荐 Ubuntu / Debian）**：
 
 ```bash
-sudo apt install ./agent-workflow_2.0.14_amd64.deb
+sudo apt install ./agent-workflow_2.0.14-a_amd64.deb
 ```
 
 arm64 机器换成 `_arm64.deb`。应用装在 `/opt/Agent Workflow/`（命令 `/usr/bin/agent-workflow` 指向它，菜单项在 `/usr/share/applications/agent-workflow.desktop`），用户数据在 `~/.config/Agent Workflow/`。之后在应用菜单中打开，或运行 `agent-workflow`；第一次启动时应用会在桌面放一个快捷方式（只放一次，删掉后不再出现）。卸载：`sudo apt remove agent-workflow`。
@@ -438,8 +444,8 @@ arm64 机器换成 `_arm64.deb`。应用装在 `/opt/Agent Workflow/`（命令 `
 **AppImage（其他发行版）**：
 
 ```bash
-chmod +x agent-workflow-2.0.14-x86_64.AppImage
-./agent-workflow-2.0.14-x86_64.AppImage
+chmod +x agent-workflow-2.0.14-a-x86_64.AppImage
+./agent-workflow-2.0.14-a-x86_64.AppImage
 ```
 
 - AppImage 不安装，放在哪里就从哪里运行（建议先移到固定位置，如 `~/Applications/`）；第一次启动时在桌面放一个指向它当前位置的快捷方式，之后移动文件需要删掉快捷方式重新放。

@@ -421,7 +421,7 @@ export function createWorktreesService({
           if (
             registered.some((row) => row.path === path) ||
             lstatSync(path, { throwIfNoEntry: false }) ||
-            (existsSync(parent) && realpathSync(parent) !== parent)
+            (existsSync(parent) && realpathSync.native(parent) !== parent)
           )
             throw new AppError(ErrorCode.AssistantWorkspaceUnavailable, 'The task directory is no longer available', {
               taskId,

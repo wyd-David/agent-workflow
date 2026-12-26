@@ -2,6 +2,7 @@ import { readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { DevelopmentRole, DevelopmentWorkspaceKind, openDevelopmentConversationOp, PermissionMode } from '@aw/shared';
 import type { TestApp } from './app.ts';
+import { overwriteFile } from './files.ts';
 import { addProject } from './tasks.ts';
 
 /** 57C。同一仓库三份真实检出，HEAD、索引、工作目录与未跟踪文件各有独立标记。 */
@@ -23,7 +24,8 @@ export async function threeCheckouts(t: TestApp) {
   const wb = await isolated();
   async function checkout(tag: string, directory: string) {
     const git = (...args: string[]) => repo.git('-C', directory, ...args);
-    const write = (name: string, content: string) => writeFile(join(directory, name), content);
+    const write = (name: string, content: string) =>
+      name === '.git' ? overwriteFile(join(directory, name), content) : writeFile(join(directory, name), content);
     await write('marker.txt', `${tag}_COMMIT\n`);
     await write('AGENTS.md', `${tag}_RULES\n`);
     await write(`${tag}_REV.txt`, 'version\n');

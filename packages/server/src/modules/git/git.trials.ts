@@ -20,7 +20,7 @@ function isTrialId(kind: TrialKind, id: string) {
 
 // 只保留应用数据目录下两种试运行布局。其他仓库中同名的 checkout 或 worktree 不属于本服务。
 export function trialCheckoutMatcher(dataDir: string) {
-  const base = realpathSync(dataDir);
+  const base = realpathSync.native(dataDir);
   return (directory: string) => {
     const [kind, id, name, extra] = relative(base, directory).split(sep);
     if (!id || extra !== undefined) return false;
@@ -50,7 +50,7 @@ const changed = () => new AppError(ErrorCode.AssistantWorkspaceUnavailable, 'The
 // 系统临时目录的上层路径可包含别名，试运行的根目录本身必须是真实目录。
 function canonical(directory: string) {
   if (!lstatSync(directory).isDirectory()) throw changed();
-  return realpathSync(directory);
+  return realpathSync.native(directory);
 }
 
 // 数据目录可整体重定向，但试运行子目录不能把创建与清理带到登记范围之外。
@@ -78,7 +78,7 @@ function trialRoot(path: string) {
 }
 
 function trialPath({ root, name }: Trial) {
-  if (relative(root, realpathSync(root)) !== '') throw changed();
+  if (relative(root, realpathSync.native(root)) !== '') throw changed();
   return join(root, name);
 }
 

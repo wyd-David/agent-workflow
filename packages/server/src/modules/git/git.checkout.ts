@@ -11,8 +11,16 @@ export function checkoutIdentity(dir: string) {
   const root = statSync(dir, { throwIfNoEntry: false, bigint: true });
   if (!root?.isDirectory()) return null;
   const git = statSync(join(dir, '.git'), { throwIfNoEntry: false, bigint: true });
-  if (!git || relative(dir, realpathSync(dir)) !== '') return null;
+  if (!git || relative(dir, realpathSync.native(dir)) !== '') return null;
   return `${root.dev}:${root.ino}:${git.dev}:${git.ino}`;
+}
+
+function canonicalPath(path: string) {
+  try {
+    return realpathSync.native(path);
+  } catch {
+    return undefined;
+  }
 }
 
 /** 工作树的瞬时事实。只有解析器可把项目与工作区 ID 转为可执行的目录。 */
@@ -54,12 +62,15 @@ export async function registeredCheckoutIdentity(repository: string, path: strin
   const identity = checkoutIdentity(path);
   const source = checkoutIdentity(repository);
   if (!source || !identity || !lstatSync(join(path, '.git')).isFile()) return null;
-  const registered = (await listWorktrees(repository)).find((row) => row.path === path && !row.prunable);
+  const repoPath = canonicalPath(repository);
+  const checkoutPath = canonicalPath(path);
+  if (repoPath === undefined || checkoutPath === undefined) return null;
+  const registered = (await listWorktrees(repository)).find((row) => row.path === checkoutPath && !row.prunable);
   if (!registered || registered.branch !== branch) return null;
   const [local, head] = await Promise.all([listWorktrees(path), readHead(path)]);
   if (
-    !local.some((row) => row.path === repository && !row.prunable) ||
-    !local.some((row) => row.path === path && !row.prunable && row.branch === branch) ||
+    !local.some((row) => row.path === repoPath && !row.prunable) ||
+    !local.some((row) => row.path === checkoutPath && !row.prunable && row.branch === branch) ||
     (head.branch ?? null) !== branch ||
     head.commit !== registered.commit ||
     !matchesLinkedCheckout(repository, path, branch === null ? { detached: head.commit } : { branch }) ||

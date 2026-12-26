@@ -57,6 +57,7 @@ for (const surface of ['主页', '侧栏']) {
       await expect(dialog).toContainText('核对已退款的交易');
       await dialog.getByRole('button', { name: '关闭', exact: true }).click();
       await expect(dialog).toHaveCount(0);
+      await expect(location).toBeFocused();
       const current = assistantConversationSchema.parse(await (await request.get(url, { headers: AUTH })).json());
       expect.soft(messages).toEqual([]);
       expect.soft(current.usage.turns).toBe(0);

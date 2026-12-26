@@ -1,3 +1,4 @@
+import { realpathSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { AppError, ErrorCode } from '@aw/shared';
 import { host } from '../../core/platform.ts';
@@ -16,7 +17,13 @@ export async function readGitVersion(env?: NodeJS.ProcessEnv): Promise<string> {
 /** Repository root containing `dir` (symlinks resolved, native form), or undefined when `dir` is not in a work tree. */
 export async function readRepoRoot(dir: string): Promise<string | undefined> {
   const { stdout, exitCode } = await runGit(['rev-parse', '--show-toplevel'], { cwd: dir, okExitCodes: [0, 128] });
-  return exitCode === 0 ? host.fromGitPath(stdout.trim()) : undefined;
+  if (exitCode !== 0) return undefined;
+  const path = host.fromGitPath(stdout.trim());
+  try {
+    return realpathSync.native(path);
+  } catch {
+    return path;
+  }
 }
 
 /** The remote's default branch when known (`origin/HEAD`), otherwise the checked-out branch; undefined if detached. */

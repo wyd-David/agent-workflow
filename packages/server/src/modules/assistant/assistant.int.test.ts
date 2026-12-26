@@ -65,10 +65,10 @@ describe('助手对话（A-02、A-03）', () => {
     const prompt = t.fake.prompts[0]?.system;
     expect(prompt).toContain(`Session project: Project "${project.name}" (project id ${project.id}`);
     expect(prompt).toContain(`the page of project "${project.name}" (project id ${project.id}`);
-    expect(prompt).toContain(b.directory);
+    expect(prompt).toContain(JSON.stringify(b.directory));
     expect(prompt).toContain(b.initial.branch);
-    expect(prompt).not.toContain(main.directory);
-    expect(prompt).not.toContain(a.directory);
+    expect(prompt).not.toContain(JSON.stringify(main.directory));
+    expect(prompt).not.toContain(JSON.stringify(a.directory));
   });
 
   it('会话项目独立于当前页面，删除后保留归属，通用对话保持无项目', async () => {

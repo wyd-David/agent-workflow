@@ -27,6 +27,7 @@ test('问答交接跨页返回原轮次和引用，新增问答继续同一会�
     ]);
     const box = page.getByLabel('向项目提问');
     await box.fill(q);
+    await expect(box.locator('xpath=..').getByRole('button', { name: '发送', exact: true })).toBeEnabled();
     await box.press('Enter');
     await expect(page.getByTestId('knowledge-turn').last()).toContainText(a);
   };
